@@ -1,0 +1,39 @@
+{
+  "name": "doc-reader-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
+    "start:prod": "node dist/main.js",
+    "pubsub": "tsx src/main.ts",
+    "chroma": "docker compose up -d chroma",
+    "chroma:stop": "docker compose stop chroma",
+    "ingest": "tsx src/cli/ingest.ts",
+    "ask": "tsx src/cli/ask.ts",
+    "inspect": "tsx src/cli/inspectDb.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.7.0",
+    "@langchain/core": "^1.0.0",
+    "@langchain/textsplitters": "^1.0.0",
+    "chromadb": "^3.0.0",
+    "dotenv": "^17.2.3",
+    "groq-sdk": "^0.30.0",
+    "mammoth": "^1.13.1",
+    "redis": "^5.0.0",
+    "unpdf": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  },
+  "main": "dist/main.js"
+}

@@ -1,0 +1,11 @@
+# Chroma vector database for the pipeline (the chromadb npm CLI does not run on Windows x64).
+# Redis comes from ../doc-reader-backend/docker-compose.yml (container doc-reader-redis, port 6379).
+services:
+  chroma:
+    image: chromadb/chroma:latest
+    container_name: doc-reader-chroma
+    restart: unless-stopped
+    ports:
+      - "8001:8000" # backend API already uses 8000
+    volumes:
+      - ./data/db:/data
