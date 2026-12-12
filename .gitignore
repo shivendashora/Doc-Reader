@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local data (databases, uploads, vector store)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+doc-reader-backend/uploads/
+doc-reader-pipeline/data/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

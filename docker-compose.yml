@@ -1,0 +1,82 @@
+# One command starts everything:  docker compose up --build
+# Then open http://localhost:3000. Needs GROQ_API_KEY in .env (see .env.example).
+name: doc-reader
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  chroma:
+    image: chromadb/chroma:1.0.0
+    volumes:
+      - chroma-data:/data
+    restart: unless-stopped
+
+  pipeline:
+    build: ./doc-reader-pipeline
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY in .env (copy .env.example)}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      CHROMA_URL: http://chroma:8000
+      CHROMA_UPLOADS_COLLECTION: user_documents
+      REDIS_URL: redis://redis:6379/0
+      UPLOADS_ROOT: /data/uploads
+    volumes:
+      - uploads:/data/uploads:ro
+      # Embedding model, downloaded on first start
+      - model-cache:/app/node_modules/@huggingface/transformers/.cache
+    depends_on:
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+    restart: unless-stopped
+
+  backend:
+    build: ./doc-reader-backend
+    environment:
+      # Leave SECRET_KEY empty to use a random one per start (everyone is logged out on restart)
+      SECRET_KEY: ${SECRET_KEY:-}
+      REDIS_URL: redis://redis:6379/0
+      SQLITE_PATH: /data/db/doc_reader.db
+      UPLOAD_DIR: /data/uploads
+      PORT: 8000
+    volumes:
+      - uploads:/data/uploads
+      - backend-db:/data/db
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./doc-reader-frontend
+      args:
+        BACKEND_URL: http://backend:8000
+        NEXT_PUBLIC_WS_URL: ws://localhost:${BACKEND_PORT:-8000}/ws
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  chroma-data:
+  uploads:
+  backend-db:
+  model-cache:
