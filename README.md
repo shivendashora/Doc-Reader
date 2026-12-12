@@ -4,7 +4,7 @@ Sign up, upload your documents (PDF, Word, text, Markdown) and ask questions abo
 
 Built for the ViralLens take-home with TypeScript throughout: Next.js + Tailwind frontend, Express backend, and a separate TypeScript worker for the RAG pipeline.
 
-> Demo video: _add link here_
+> **Demo video:** [`video-recording/doc-reader-demo.mp4`](video-recording/doc-reader-demo.mp4): a short walkthrough, then the decision I'd defend hardest. It's stored with Git LFS; on GitHub, open the file and click "View raw" to download it.
 
 ---
 
@@ -132,6 +132,7 @@ Other mistakes caught along the way:
 
 ```
 docker-compose.yml        one-command start (redis, chroma, pipeline, backend, frontend)
+video-recording/          demo video (Git LFS)
 CLAUDE.md                 AI assistant project instructions
 doc-reader-frontend/      Next.js app: auth pages, chat, upload progress overlay
 doc-reader-backend/       Express API: auth, files, chats, WebSocket, pipeline client
