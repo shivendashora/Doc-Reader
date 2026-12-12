@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The Docker image skips the type check (SKIP_TYPECHECK=1): it doubles the build's
+  // memory use. Types are checked in development with `npx tsc --noEmit`.
+  typescript: { ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1" },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${BACKEND_URL}/:path*` }];
   },
